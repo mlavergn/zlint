@@ -1,0 +1,61 @@
+---
+rule: '{"name":"multiline-for","category":"style","default":"off","fix":{"kind":"fix","dangerous":false},"needs_cfg":false}'
+---
+
+# `multiline-for`
+
+<RuleBanner category="style" default="off" fix={{ kind: 'fix', dangerous: false }} />
+
+## What This Rule Does
+
+Disallows `for` loops whose bodies are not wrapped in braces.
+
+When a loop and its body share a line, it is easy to miss that the body is
+repeated, and adding a second statement to it rewrites the entire line in
+diffs. Moving a body to its own line is not enough.
+
+The `else` of a loop must also be wrapped in braces, unless the loop's result
+is used. `else if` and `else switch` do not need extra braces.
+
+The auto-fix for this rule only adds the missing braces. Run `zig fmt`
+afterwards to move each body onto its own line.
+
+## Examples
+
+Examples of **incorrect** code for this rule:
+
+```zig
+fn foo(items: []Item) void {
+    for (0..rounds) |_| file.write(mod.Preferences{ .library_directory = "/x" }, .refuse) catch return;
+
+    for (items) |item|
+        item.deinit();
+
+    inline for (fields) |field| visit(field);
+
+    for (items) |item| if (item.ready) {
+        item.run();
+    };
+}
+```
+
+Examples of **correct** code for this rule:
+
+```zig
+fn foo(items: []Item) void {
+    for (0..rounds) |_| {
+        file.write(mod.Preferences{ .library_directory = "/x" }, .refuse) catch return;
+    }
+
+    // `else` may be a plain value when the loop's result is used
+    const found = for (items) |item| {
+        if (item.ready) {
+            break item;
+        }
+    } else null;
+}
+```
+
+## Configuration
+
+This rule has no configuration.

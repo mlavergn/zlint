@@ -22,3 +22,4 @@ pub const ExplicitErrorUnions = @import("./rules/explicit_error_unions.zig");
 pub const MultilineStructInit = @import("./rules/multiline_struct_init.zig");
 pub const MultilineIf = @import("./rules/multiline_if.zig");
 pub const NoTrailingParamComma = @import("./rules/no_trailing_param_comma.zig");
+pub const MultilineFor = @import("./rules/multiline_for.zig");

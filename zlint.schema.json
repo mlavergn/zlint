@@ -37,6 +37,11 @@
             "title": "unused-decls config",
             "properties": {}
         },
+        "linter.rules.multiline_for": {
+            "type": "object",
+            "title": "multiline-for config",
+            "properties": {}
+        },
         "linter.config.rules_config.RulesConfig": {
             "type": "object",
             "description": "Configure which rules are enabled and how.",
@@ -476,6 +481,28 @@
                                 },
                                 {
                                     "$ref": "#/definitions/linter.rules.no_return_try"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "multiline-for": {
+                    "description": "## What This Rule Does\nDisallows `for` loops whose bodies are not wrapped in braces.\n\nWhen a loop and its body share a line, it is easy to miss that the body is\nrepeated, and adding a second statement to it rewrites the entire line in\ndiffs. Moving a body to its own line is not enough.\n\nThe `else` of a loop must also be wrapped in braces, unless the loop's result\nis used. `else if` and `else switch` do not need extra braces.\n\nThe auto-fix for this rule only adds the missing braces. Run `zig fmt`\nafterwards to move each body onto its own line.\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn foo(items: []Item) void {\n    for (0..rounds) |_| file.write(mod.Preferences{ .library_directory = \"/x\" }, .refuse) catch return;\n\n    for (items) |item|\n        item.deinit();\n\n    inline for (fields) |field| visit(field);\n\n    for (items) |item| if (item.ready) {\n        item.run();\n    };\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\nfn foo(items: []Item) void {\n    for (0..rounds) |_| {\n        file.write(mod.Preferences{ .library_directory = \"/x\" }, .refuse) catch return;\n    }\n\n    // `else` may be a plain value when the loop's result is used\n    const found = for (items) |item| {\n        if (item.ready) {\n            break item;\n        }\n    } else null;\n}\n```",
+                    "default": "off",
+                    "markdownDescription": "## What This Rule Does\nDisallows `for` loops whose bodies are not wrapped in braces.\n\nWhen a loop and its body share a line, it is easy to miss that the body is\nrepeated, and adding a second statement to it rewrites the entire line in\ndiffs. Moving a body to its own line is not enough.\n\nThe `else` of a loop must also be wrapped in braces, unless the loop's result\nis used. `else if` and `else switch` do not need extra braces.\n\nThe auto-fix for this rule only adds the missing braces. Run `zig fmt`\nafterwards to move each body onto its own line.\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn foo(items: []Item) void {\n    for (0..rounds) |_| file.write(mod.Preferences{ .library_directory = \"/x\" }, .refuse) catch return;\n\n    for (items) |item|\n        item.deinit();\n\n    inline for (fields) |field| visit(field);\n\n    for (items) |item| if (item.ready) {\n        item.run();\n    };\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\nfn foo(items: []Item) void {\n    for (0..rounds) |_| {\n        file.write(mod.Preferences{ .library_directory = \"/x\" }, .refuse) catch return;\n    }\n\n    // `else` may be a plain value when the loop's result is used\n    const found = for (items) |item| {\n        if (item.ready) {\n            break item;\n        }\n    } else null;\n}\n```",
+                    "oneOf": [
+                        {
+                            "$ref": "#/definitions/Error.Severity"
+                        },
+                        {
+                            "type": "array",
+                            "items": false,
+                            "prefixItems": [
+                                {
+                                    "$ref": "#/definitions/Error.Severity"
+                                },
+                                {
+                                    "$ref": "#/definitions/linter.rules.multiline_for"
                                 }
                             ]
                         }

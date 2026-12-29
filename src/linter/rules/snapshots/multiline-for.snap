@@ -1,0 +1,131 @@
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:2:5]
+ 1 │ fn foo() void {
+ 2 │     for (0..rounds) |_| file.write(mod.Preferences{ .library_directory = "/x" }, .refuse) catch return;
+   ·     ──────────────────────────────────────────────────────────────────────────────────────────────────
+ 3 │ }
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:2:5]
+ 1 │ fn foo(items: []Item) void {
+ 2 │ ╭─▶     for (items) |item|
+ 3 │ ╰─▶         item.deinit();
+ 4 │ }
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:43]
+ 1 │ fn foo(xs: []const u32, ys: []u32) void { for (xs, ys) |x, *y| y.* = x; }
+   ·                                           ────────────────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:32]
+ 1 │ fn foo(xs: []const u32) void { inline for (xs) |x| bar(x); }
+   ·                                ──────────────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:32]
+ 1 │ fn foo(xs: []const u32) void { outer: for (xs) |_| break :outer; }
+   ·                                ────────────────────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:2:5]
+ 1 │ fn foo(items: []Item) void {
+ 2 │ ╭─▶     for (items) |item| if (item.ready) {
+ 3 │ │           item.run();
+ 4 │ ╰─▶     };
+ 5 │ }
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:2:5]
+ 1 │ fn foo(xs: []const u32) void {
+ 2 │ ╭─▶     for (xs) |x| switch (x) {
+ 3 │ │           else => {},
+ 4 │ ╰─▶     };
+ 5 │ }
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:45]
+ 1 │ fn foo(xs: []const u32) void { for (xs) |x| for (xs) |y| bar(x, y); }
+   ·                                             ──────────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:32]
+ 1 │ fn foo(xs: []const u32) void { for (xs) |x| for (xs) |y| bar(x, y); }
+   ·                                ───────────────────────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Bodies of `for` and `else` must be wrapped in braces.
+   ╭─[multiline-for.zig:1:32]
+ 1 │ fn foo(xs: []const u32) void { for (xs) |x| bar(x) else baz(); }
+   ·                                ──────────────────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `else` must be wrapped in braces.
+   ╭─[multiline-for.zig:1:57]
+ 1 │ fn foo(xs: []const u32) void { for (xs) |x| { bar(x); } else baz(); }
+   ·                                                         ──────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:32]
+ 1 │ fn foo(xs: []const u32) void { for (xs) |x| bar(x) else { baz(); } }
+   ·                                ───────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `else` must be wrapped in braces.
+   ╭─[multiline-for.zig:1:63]
+ 1 │ fn foo(xs: []const u32) void { defer for (xs) |x| { bar(x); } else baz(); }
+   ·                                                               ──────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:39]
+ 1 │ fn foo(xs: []const u32) ?u32 { return for (xs) |x| break x else null; }
+   ·                                       ────────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:3:14]
+ 2 │     switch (a) {
+ 3 │         0 => for (xs) |x| bar(x),
+   ·              ───────────────────
+ 4 │         else => {},
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:45]
+ 1 │ fn foo(xs: []const u32) void { while (true) for (xs) |x| bar(x); }
+   ·                                             ───────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+
+  𝙭 multiline-for: Body of `for` loop must be wrapped in braces.
+   ╭─[multiline-for.zig:1:8]
+ 1 │ test { for (0..2) |i| try bar(i); }
+   ·        ─────────────────────────
+   ╰────
+  help: Wrap each body in braces, then run `zig fmt`.
+

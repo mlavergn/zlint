@@ -9,6 +9,7 @@ const RuleConfig = @import("rule_config.zig").RuleConfig;
 /// e.g. `homeless_try: RuleConfig(rules.HomelessTry) = .{}`
 pub const Rules = blk: {
     const len = all_rules.all.len;
+    @setEvalBranchQuota(1000 * len);
     var names: [len][]const u8 = undefined;
     var types: [len]type = undefined;
     var attrs: [len]std.lang.Type.Struct.FieldAttributes = undefined;

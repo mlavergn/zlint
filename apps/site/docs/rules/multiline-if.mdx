@@ -1,0 +1,73 @@
+---
+rule: '{"name":"multiline-if","category":"style","default":"off","fix":{"kind":"fix","dangerous":false},"needs_cfg":false}'
+---
+
+# `multiline-if`
+
+<RuleBanner category="style" default="off" fix={{ kind: 'fix', dangerous: false }} />
+
+## What This Rule Does
+
+Disallows single-line `if` statements and hard-to-read single-line `if`-`else`
+expressions.
+
+When a condition and its body share a line, it is easy to miss that the body
+is conditional, and adding a second statement to it rewrites the entire line
+in diffs.
+
+### Statements
+
+The bodies of `if` statements must be wrapped in braces. Moving a body to its
+own line is not enough. `else if` and `else switch` do not need extra braces.
+
+The auto-fix for this rule only adds the missing braces. Run `zig fmt`
+afterwards to move each body onto its own line.
+
+### Expressions
+
+An `if`-`else` that produces a value may be written on a single line when it
+is the entire value of a declaration, assignment, `return`, `break`, struct
+field, or `switch` prong, or the entire type of a declaration, parameter, or
+return value. When it is part of a larger expression, such as an operand or a
+function argument, each branch must be a block or not fit on the same line as
+the condition or `else` before it. These violations do not have an auto-fix.
+
+## Examples
+
+Examples of **incorrect** code for this rule:
+
+```zig
+fn foo(failed: bool, is_host: bool) !void {
+    if (failed) return error.Failed;
+
+    if (is_host)
+        connect()
+    else
+        listen();
+
+    const res = (if (is_host) ask(.host) else ask(.guest)) catch return;
+}
+```
+
+Examples of **correct** code for this rule:
+
+```zig
+fn foo(failed: bool, is_host: bool) !void {
+    if (failed) {
+        return error.Failed;
+    }
+
+    if (is_host) {
+        connect();
+    } else {
+        listen();
+    }
+
+    const role: Role = if (is_host) .host else .guest;
+    const res = ask(role) catch return;
+}
+```
+
+## Configuration
+
+This rule has no configuration.

@@ -1,0 +1,55 @@
+---
+rule: '{"name":"no-trailing-param-comma","category":"style","default":"off","fix":{"kind":"fix","dangerous":false},"needs_cfg":false}'
+---
+
+# `no-trailing-param-comma`
+
+<RuleBanner category="style" default="off" fix={{ kind: 'fix', dangerous: false }} />
+
+## What This Rule Does
+
+Disallows trailing commas in function parameter lists.
+
+`zig fmt` uses the trailing comma to choose a layout: with one, each
+parameter is placed on its own line; without one, the entire signature is
+placed on a single line. This rule enforces single-line signatures.
+
+Function declarations, `extern` functions, and function types are checked.
+Parameter lists that contain comments are ignored, since `zig fmt` always
+adds a trailing comma to them.
+
+The auto-fix for this rule only removes the comma. Run `zig fmt` afterwards to
+move the parameters onto a single line.
+
+## Examples
+
+Examples of **incorrect** code for this rule:
+
+```zig
+fn add(
+    a: i32,
+    b: i32,
+) i32 {
+    return a + b;
+}
+```
+
+Examples of **correct** code for this rule:
+
+```zig
+fn add(a: i32, b: i32) i32 {
+    return a + b;
+}
+
+fn sub(
+    a: i32,
+    /// Subtracted from `a`.
+    b: i32,
+) i32 {
+    return a - b;
+}
+```
+
+## Configuration
+
+This rule has no configuration.

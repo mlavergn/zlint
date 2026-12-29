@@ -10,12 +10,12 @@
 
     // This is a [Semantic Version](https://semver.org/).
     // In a future version of Zig it will be used for package deduplication.
-    .version = "0.11.0",
+    .version = "0.11.0+1",
 
     // This field is optional.
     // This is currently advisory only; Zig does not yet do anything
     // with this value.
-    .minimum_zig_version = "0.17.0",
+    .minimum_zig_version = "0.17.1",
 
     .fingerprint = 0xefa0446b0e2197e9,
 
@@ -36,6 +36,10 @@
         .recover = .{
             .url = "git+https://github.com/dimdin/zig-recover#c4f7c8b136546be52643f307aacf47495f976559",
             .hash = "recover-1.3.0-Zd97ou4mAAD-XXp3Mwumm2WBX03wNNXh7tN3nVakSRBd",
+        },
+        .zigbuildx = .{
+            .url = "git+https://github.com/mlavergn/zigbuildx?ref=v8.4.0#d37877f24452c49ac27567df9f759f85f1fc54b0",
+            .hash = "zigbuildx-8.4.0-9koPhPOgDgDHIPhpca_SS1b3-4t686bxFqOjSWvtD0DT",
         },
     },
     .paths = .{

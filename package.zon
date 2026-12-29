@@ -1,0 +1,7 @@
+// What zlint installs for one user, for zigbuildx's `UserInstall` (`make install`).
+.{
+    .products = .{
+        // The CLI: a command on PATH, in ~/.local/bin.
+        .{ .name = "zlint", .type = .binary },
+    },
+}

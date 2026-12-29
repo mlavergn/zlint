@@ -1,0 +1,73 @@
+---
+rule: '{"name":"multiline-struct-init","category":"style","default":"off","fix":{"kind":"fix","dangerous":false},"needs_cfg":false}'
+---
+
+# `multiline-struct-init`
+
+<RuleBanner category="style" default="off" fix={{ kind: 'fix', dangerous: false }} />
+
+## What This Rule Does
+
+Requires struct initializers with many fields to be written with one field
+per line.
+
+Long single-line initializers are hard to scan, and adding, removing, or
+changing a field rewrites the entire line in diffs.
+
+This rule reports initializers that have more than `max_fields` fields and no
+trailing comma. `zig fmt` uses the trailing comma to choose a layout: with
+one, each field is placed on its own line; without one, `zig fmt` joins
+all fields onto a single line, even if they were written on separate lines
+(unless there are comments between them).
+
+The auto-fix for this rule only inserts the missing comma. Run `zig fmt`
+afterwards to move each field onto its own line.
+
+### Options
+
+`max_fields` is the largest number of fields an initializer may have before a
+trailing comma is required. It defaults to `3`.
+
+```json
+{
+  "rules": {
+    "multiline-struct-init": ["warn", { "max_fields": 3 }]
+  }
+}
+```
+
+## Examples
+
+Examples of **incorrect** code for this rule:
+
+```zig
+const a: Rect = .{ .x = 0, .y = 0, .width = 10, .height = 20 };
+
+// `zig fmt` will collapse this into a single line
+const b: Rect = .{
+    .x = 0,
+    .y = 0,
+    .width = 10,
+    .height = 20
+};
+```
+
+Examples of **correct** code for this rule:
+
+```zig
+const a: Rect = .{
+    .x = 0,
+    .y = 0,
+    .width = 10,
+    .height = 20,
+};
+
+// does not have more than `max_fields` fields
+const b: Point = .{ .x = 0, .y = 0 };
+```
+
+## Configuration
+
+This rule accepts the following options:
+
+- max_fields: int

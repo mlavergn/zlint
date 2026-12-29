@@ -19,13 +19,6 @@
     },
     "$schema": "https://json-schema.org/draft-07/schema#",
     "definitions": {
-        "linter.rules.sort_imports.NewlinesBetween": {
-            "type": "string",
-            "enum": [
-                "ignore",
-                "always"
-            ]
-        },
         "linter.rules.allocator_first_param": {
             "type": "object",
             "title": "allocator-first-param config",
@@ -39,50 +32,9 @@
                 }
             }
         },
-        "linter.rules.avoid_as": {
-            "type": "object",
-            "title": "avoid-as config",
-            "properties": {}
-        },
-        "linter.rules.suppressed_errors": {
-            "type": "object",
-            "title": "suppressed-errors config",
-            "properties": {}
-        },
         "linter.rules.unused_decls": {
             "type": "object",
             "title": "unused-decls config",
-            "properties": {}
-        },
-        "linter.rules.useless_error_return": {
-            "type": "object",
-            "title": "useless-error-return config",
-            "properties": {}
-        },
-        "Error.Severity": {
-            "title": "Severity",
-            "description": "Set the error level of a rule. 'off' and 'allow' do the same thing.",
-            "oneOf": [
-                {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 2
-                },
-                {
-                    "type": "string",
-                    "enum": [
-                        "off",
-                        "deny",
-                        "warn",
-                        "error",
-                        "allow"
-                    ]
-                }
-            ]
-        },
-        "linter.rules.explicit_error_unions": {
-            "type": "object",
-            "title": "explicit-error-unions config",
             "properties": {}
         },
         "linter.config.rules_config.RulesConfig": {
@@ -177,6 +129,28 @@
                         }
                     ]
                 },
+                "multiline-if": {
+                    "description": "## What This Rule Does\nDisallows single-line `if` statements and hard-to-read single-line `if`-`else`\nexpressions.\n\nWhen a condition and its body share a line, it is easy to miss that the body\nis conditional, and adding a second statement to it rewrites the entire line\nin diffs.\n\n### Statements\nThe bodies of `if` statements must be wrapped in braces. Moving a body to its\nown line is not enough. `else if` and `else switch` do not need extra braces.\n\nThe auto-fix for this rule only adds the missing braces. Run `zig fmt`\nafterwards to move each body onto its own line.\n\n### Expressions\nAn `if`-`else` that produces a value may be written on a single line when it\nis the entire value of a declaration, assignment, `return`, `break`, struct\nfield, or `switch` prong, or the entire type of a declaration, parameter, or\nreturn value. When it is part of a larger expression, such as an operand or a\nfunction argument, each branch must be a block or not fit on the same line as\nthe condition or `else` before it. These violations do not have an auto-fix.\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn foo(failed: bool, is_host: bool) !void {\n    if (failed) return error.Failed;\n\n    if (is_host)\n        connect()\n    else\n        listen();\n\n    const res = (if (is_host) ask(.host) else ask(.guest)) catch return;\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\nfn foo(failed: bool, is_host: bool) !void {\n    if (failed) {\n        return error.Failed;\n    }\n\n    if (is_host) {\n        connect();\n    } else {\n        listen();\n    }\n\n    const role: Role = if (is_host) .host else .guest;\n    const res = ask(role) catch return;\n}\n```",
+                    "default": "off",
+                    "markdownDescription": "## What This Rule Does\nDisallows single-line `if` statements and hard-to-read single-line `if`-`else`\nexpressions.\n\nWhen a condition and its body share a line, it is easy to miss that the body\nis conditional, and adding a second statement to it rewrites the entire line\nin diffs.\n\n### Statements\nThe bodies of `if` statements must be wrapped in braces. Moving a body to its\nown line is not enough. `else if` and `else switch` do not need extra braces.\n\nThe auto-fix for this rule only adds the missing braces. Run `zig fmt`\nafterwards to move each body onto its own line.\n\n### Expressions\nAn `if`-`else` that produces a value may be written on a single line when it\nis the entire value of a declaration, assignment, `return`, `break`, struct\nfield, or `switch` prong, or the entire type of a declaration, parameter, or\nreturn value. When it is part of a larger expression, such as an operand or a\nfunction argument, each branch must be a block or not fit on the same line as\nthe condition or `else` before it. These violations do not have an auto-fix.\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn foo(failed: bool, is_host: bool) !void {\n    if (failed) return error.Failed;\n\n    if (is_host)\n        connect()\n    else\n        listen();\n\n    const res = (if (is_host) ask(.host) else ask(.guest)) catch return;\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\nfn foo(failed: bool, is_host: bool) !void {\n    if (failed) {\n        return error.Failed;\n    }\n\n    if (is_host) {\n        connect();\n    } else {\n        listen();\n    }\n\n    const role: Role = if (is_host) .host else .guest;\n    const res = ask(role) catch return;\n}\n```",
+                    "oneOf": [
+                        {
+                            "$ref": "#/definitions/Error.Severity"
+                        },
+                        {
+                            "type": "array",
+                            "items": false,
+                            "prefixItems": [
+                                {
+                                    "$ref": "#/definitions/Error.Severity"
+                                },
+                                {
+                                    "$ref": "#/definitions/linter.rules.multiline_if"
+                                }
+                            ]
+                        }
+                    ]
+                },
                 "unused-decls": {
                     "description": "## What This Rule Does\n\nDisallows container-scoped variables that are declared but never used. Note\nthat top-level declarations are included.\n\nThe Zig compiler checks for unused parameters, payloads bound by `if`,\n`catch`, etc, and `const`/`var` declaration within functions. However,\nvariables and functions declared in container scopes are not given the same\ntreatment. This rule handles those cases.\n\n:::warning\n\nZLint's semantic analyzer does not yet record references to variables on\nmember access expressions (e.g. `bar` on `foo.bar`). It also does not\nhandle method calls correctly. Until these features are added, only\ntop-level `const` variable declarations are checked.\n\n:::\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\n// `std` used, but `Allocator` is not.\nconst std = @import(\"std\");\nconst Allocator = std.mem.Allocator;\n\n// Variables available to other code, either via `export` or `pub`, are not\n// reported.\npub const x = 1;\nexport fn foo(x: u32) void {}\n\n// `extern` functions are not reported\nextern fn bar(a: i32) void;\n```\n\nExamples of **correct** code for this rule:\n```zig\n// Discarded variables are considered \"used\".\nconst x = 1;\n_ = x;\n\n// non-container scoped variables are allowed by this rule but banned by the\n// compiler. `x`, `y`, and `z` are ignored by this rule.\npub fn foo(x: u32) void {\n  const y = true;\n  var z: u32 = 1;\n}\n```",
                     "default": "warn",
@@ -216,6 +190,28 @@
                                 },
                                 {
                                     "$ref": "#/definitions/linter.rules.sort_imports"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "no-trailing-param-comma": {
+                    "description": "## What This Rule Does\nDisallows trailing commas in function parameter lists.\n\n`zig fmt` uses the trailing comma to choose a layout: with one, each\nparameter is placed on its own line; without one, the entire signature is\nplaced on a single line. This rule enforces single-line signatures.\n\nFunction declarations, `extern` functions, and function types are checked.\nParameter lists that contain comments are ignored, since `zig fmt` always\nadds a trailing comma to them.\n\nThe auto-fix for this rule only removes the comma. Run `zig fmt` afterwards to\nmove the parameters onto a single line.\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn add(\n    a: i32,\n    b: i32,\n) i32 {\n    return a + b;\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\nfn add(a: i32, b: i32) i32 {\n    return a + b;\n}\n\nfn sub(\n    a: i32,\n    /// Subtracted from `a`.\n    b: i32,\n) i32 {\n    return a - b;\n}\n```",
+                    "default": "off",
+                    "markdownDescription": "## What This Rule Does\nDisallows trailing commas in function parameter lists.\n\n`zig fmt` uses the trailing comma to choose a layout: with one, each\nparameter is placed on its own line; without one, the entire signature is\nplaced on a single line. This rule enforces single-line signatures.\n\nFunction declarations, `extern` functions, and function types are checked.\nParameter lists that contain comments are ignored, since `zig fmt` always\nadds a trailing comma to them.\n\nThe auto-fix for this rule only removes the comma. Run `zig fmt` afterwards to\nmove the parameters onto a single line.\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn add(\n    a: i32,\n    b: i32,\n) i32 {\n    return a + b;\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\nfn add(a: i32, b: i32) i32 {\n    return a + b;\n}\n\nfn sub(\n    a: i32,\n    /// Subtracted from `a`.\n    b: i32,\n) i32 {\n    return a - b;\n}\n```",
+                    "oneOf": [
+                        {
+                            "$ref": "#/definitions/Error.Severity"
+                        },
+                        {
+                            "type": "array",
+                            "items": false,
+                            "prefixItems": [
+                                {
+                                    "$ref": "#/definitions/Error.Severity"
+                                },
+                                {
+                                    "$ref": "#/definitions/linter.rules.no_trailing_param_comma"
                                 }
                             ]
                         }
@@ -506,13 +502,29 @@
                             ]
                         }
                     ]
+                },
+                "multiline-struct-init": {
+                    "description": "## What This Rule Does\nRequires struct initializers with many fields to be written with one field\nper line.\n\nLong single-line initializers are hard to scan, and adding, removing, or\nchanging a field rewrites the entire line in diffs.\n\nThis rule reports initializers that have more than `max_fields` fields and no\ntrailing comma. `zig fmt` uses the trailing comma to choose a layout: with\none, each field is placed on its own line; without one, `zig fmt` joins\nall fields onto a single line, even if they were written on separate lines\n(unless there are comments between them).\n\nThe auto-fix for this rule only inserts the missing comma. Run `zig fmt`\nafterwards to move each field onto its own line.\n\n### Options\n`max_fields` is the largest number of fields an initializer may have before a\ntrailing comma is required. It defaults to `3`.\n\n```json\n{\n  \"rules\": {\n    \"multiline-struct-init\": [\"warn\", { \"max_fields\": 3 }]\n  }\n}\n```\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nconst a: Rect = .{ .x = 0, .y = 0, .width = 10, .height = 20 };\n\n// `zig fmt` will collapse this into a single line\nconst b: Rect = .{\n    .x = 0,\n    .y = 0,\n    .width = 10,\n    .height = 20\n};\n```\n\nExamples of **correct** code for this rule:\n```zig\nconst a: Rect = .{\n    .x = 0,\n    .y = 0,\n    .width = 10,\n    .height = 20,\n};\n\n// does not have more than `max_fields` fields\nconst b: Point = .{ .x = 0, .y = 0 };\n```",
+                    "default": "off",
+                    "markdownDescription": "## What This Rule Does\nRequires struct initializers with many fields to be written with one field\nper line.\n\nLong single-line initializers are hard to scan, and adding, removing, or\nchanging a field rewrites the entire line in diffs.\n\nThis rule reports initializers that have more than `max_fields` fields and no\ntrailing comma. `zig fmt` uses the trailing comma to choose a layout: with\none, each field is placed on its own line; without one, `zig fmt` joins\nall fields onto a single line, even if they were written on separate lines\n(unless there are comments between them).\n\nThe auto-fix for this rule only inserts the missing comma. Run `zig fmt`\nafterwards to move each field onto its own line.\n\n### Options\n`max_fields` is the largest number of fields an initializer may have before a\ntrailing comma is required. It defaults to `3`.\n\n```json\n{\n  \"rules\": {\n    \"multiline-struct-init\": [\"warn\", { \"max_fields\": 3 }]\n  }\n}\n```\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nconst a: Rect = .{ .x = 0, .y = 0, .width = 10, .height = 20 };\n\n// `zig fmt` will collapse this into a single line\nconst b: Rect = .{\n    .x = 0,\n    .y = 0,\n    .width = 10,\n    .height = 20\n};\n```\n\nExamples of **correct** code for this rule:\n```zig\nconst a: Rect = .{\n    .x = 0,\n    .y = 0,\n    .width = 10,\n    .height = 20,\n};\n\n// does not have more than `max_fields` fields\nconst b: Point = .{ .x = 0, .y = 0 };\n```",
+                    "oneOf": [
+                        {
+                            "$ref": "#/definitions/Error.Severity"
+                        },
+                        {
+                            "type": "array",
+                            "items": false,
+                            "prefixItems": [
+                                {
+                                    "$ref": "#/definitions/Error.Severity"
+                                },
+                                {
+                                    "$ref": "#/definitions/linter.rules.multiline_struct_init"
+                                }
+                            ]
+                        }
+                    ]
                 }
-            }
-        },
-        "io.GlobSet": {
-            "type": "array",
-            "items": {
-                "type": "string"
             }
         },
         "linter.rules.duplicate_case": {
@@ -540,6 +552,101 @@
             "title": "empty-file config",
             "properties": {}
         },
+        "linter.rules.case_convention": {
+            "type": "object",
+            "title": "case-convention config",
+            "properties": {}
+        },
+        "linter.rules.must_return_ref": {
+            "type": "object",
+            "title": "must-return-ref config",
+            "properties": {}
+        },
+        "linter.rules.multiline_if": {
+            "type": "object",
+            "title": "multiline-if config",
+            "properties": {}
+        },
+        "linter.rules.no_return_try": {
+            "type": "object",
+            "title": "no-return-try config",
+            "properties": {}
+        },
+        "linter.rules.no_unresolved": {
+            "type": "object",
+            "title": "no-unresolved config",
+            "properties": {}
+        },
+        "linter.rules.sort_imports.NewlinesBetween": {
+            "type": "string",
+            "enum": [
+                "ignore",
+                "always"
+            ]
+        },
+        "linter.rules.returned_stack_reference": {
+            "type": "object",
+            "title": "returned-stack-reference config",
+            "properties": {}
+        },
+        "linter.rules.avoid_as": {
+            "type": "object",
+            "title": "avoid-as config",
+            "properties": {}
+        },
+        "linter.rules.suppressed_errors": {
+            "type": "object",
+            "title": "suppressed-errors config",
+            "properties": {}
+        },
+        "linter.rules.useless_error_return": {
+            "type": "object",
+            "title": "useless-error-return config",
+            "properties": {}
+        },
+        "io.GlobSet": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "Error.Severity": {
+            "title": "Severity",
+            "description": "Set the error level of a rule. 'off' and 'allow' do the same thing.",
+            "oneOf": [
+                {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2
+                },
+                {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "deny",
+                        "warn",
+                        "error",
+                        "allow"
+                    ]
+                }
+            ]
+        },
+        "linter.rules.multiline_struct_init": {
+            "type": "object",
+            "title": "multiline-struct-init config",
+            "properties": {
+                "max_fields": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                }
+            }
+        },
+        "linter.rules.no_trailing_param_comma": {
+            "type": "object",
+            "title": "no-trailing-param-comma config",
+            "properties": {}
+        },
         "linter.rules.sort_imports.SortBy": {
             "type": "string",
             "enum": [
@@ -559,16 +666,6 @@
                 }
             }
         },
-        "linter.rules.case_convention": {
-            "type": "object",
-            "title": "case-convention config",
-            "properties": {}
-        },
-        "linter.rules.must_return_ref": {
-            "type": "object",
-            "title": "must-return-ref config",
-            "properties": {}
-        },
         "linter.rules.no_catch_return": {
             "type": "object",
             "title": "no-catch-return config",
@@ -585,19 +682,9 @@
                 }
             }
         },
-        "linter.rules.no_return_try": {
+        "linter.rules.explicit_error_unions": {
             "type": "object",
-            "title": "no-return-try config",
-            "properties": {}
-        },
-        "linter.rules.no_unresolved": {
-            "type": "object",
-            "title": "no-unresolved config",
-            "properties": {}
-        },
-        "linter.rules.returned_stack_reference": {
-            "type": "object",
-            "title": "returned-stack-reference config",
+            "title": "explicit-error-unions config",
             "properties": {}
         },
         "linter.rules.unsafe_undefined": {

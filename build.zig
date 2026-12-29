@@ -1,7 +1,9 @@
 const std = @import("std");
 const Build = std.Build;
 const Module = std.Build.Module;
+const zigbuildx = @import("zigbuildx");
 const codegen = @import("tasks/codegen_task.zig");
+const zon = @import("build.zig.zon");
 
 pub fn build(b: *std.Build) void {
     // cli options
@@ -173,6 +175,7 @@ pub fn build(b: *std.Build) void {
         .use_llvm = use_llvm,
     });
     b.installArtifact(exe);
+    if (b.isRoot()) addDistributionSteps(b, exe);
 
     // exe.want_lto
     // l.link(exe.root_module else &exe.root_module, false, .{});
@@ -298,6 +301,34 @@ pub fn build(b: *std.Build) void {
     check.dependOn(&ct.docgen().step);
     check.dependOn(&ct.confgen().step);
     check.dependOn(&e2e.step);
+}
+
+/// Declares the steps that hand the CLI to people: `user-install`, `sign` and
+/// `pkg`. Only macOS binaries can be signed or packaged.
+fn addDistributionSteps(b: *Build, exe: *Build.Step.Compile) void {
+    const store = b.option([]const u8, "sign-store", "zigsecrets store (.zsec) holding the team's Developer ID identities");
+    const team = b.option([]const u8, "sign-team", "Apple team ID to sign as");
+    const identifier = b.option([]const u8, "sign-identifier", "Identifier of the signature and the package, <domain>.<organization>.<name>") orelse "";
+    const programs = b.allocator.dupe(zigbuildx.DeveloperIdProgram, &.{
+        .{ .exe = exe, .identifier = identifier },
+    }) catch @panic("OOM");
+
+    const install_step = b.step("user-install", "Install zlint for this user, where package.zon says (~/.local/bin)");
+    install_step.dependOn(zigbuildx.UserInstall.add(b, .{ .name = "zlint", .exe = exe }));
+
+    const signed = zigbuildx.DeveloperId.add(b, .{ .programs = programs, .store = store, .team = team });
+    const sign_step = b.step("sign", "Sign zlint with a Developer ID, into <prefix>/signed");
+    sign_step.dependOn(&b.addInstallFile(signed[0], "signed/zlint").step);
+
+    const pkg = zigbuildx.Pkg.add(b, .{
+        .programs = programs,
+        .identifier = identifier,
+        .version = zon.version,
+        .store = store,
+        .team = team,
+    });
+    const pkg_step = b.step("pkg", "Build a signed macOS installer package of zlint");
+    pkg_step.dependOn(&b.addInstallFile(pkg, b.fmt("zlint-{s}.pkg", .{zon.version})).step);
 }
 
 /// Stores modules and dependencies. Use `link` to register them as imports.

@@ -1,0 +1,77 @@
+---
+rule: '{"name":"explicit-struct-return","category":"restriction","default":"off","fix":{"kind":"none","dangerous":false},"needs_cfg":false}'
+---
+
+# `explicit-struct-return`
+
+<RuleBanner category="restriction" default="off" />
+
+## What This Rule Does
+
+Disallows returning struct initializers that do not name the type being
+initialized.
+
+`return .{ .field = value }` takes its type from the function's signature.
+The compiler always knows what that is, but in long functions the signature
+is often off-screen, so readers must scroll back up to find out what is being
+returned. `return Foo{ .field = value }` keeps that context in the code.
+
+This includes structs returned through control flow, such as `if` and `switch`
+branches or a `break` out of a returned block or loop.
+
+### Ignored Initializers
+
+Initializers are not reported when they are
+
+- the value of a variable or field declaration, e.g. `const x: Foo = .{ .a = 1 }`
+- assigned to an existing variable or field, e.g. `self.foo = .{ .a = 1 }`
+- an argument to a function or builtin, e.g.
+  `dir.access(io, path, .{ .read = true })`, since the function being called
+  provides context
+- nested in another struct or array initializer
+- the operand of a `break` whose block or loop is not itself returned
+- empty (`.{}`), since these may be tuples
+- tuples, e.g. `.{ a, b }`
+
+:::info
+
+ZLint does not have type information, so it cannot tell when there is no type
+to name. This happens when a function returns an unnamed `struct { ... }`.
+Give the struct a name, or suppress the rule with
+`// zlint-disable-next-line explicit-struct-return`.
+
+:::
+
+## Examples
+
+Examples of **incorrect** code for this rule:
+
+```zig
+fn addEntry(self: *Index, allocator: Allocator, tag: Tag) !Summary {
+    try self.entries.put(allocator, tag, .{ .tag = tag, .count = 1 });
+
+    return .{ .total = self.entries.count() };
+}
+```
+
+Examples of **correct** code for this rule:
+
+```zig
+fn addEntry(self: *Index, allocator: Allocator, tag: Tag) !Summary {
+    // only returned structs need to name their type
+    try self.entries.put(allocator, tag, .{ .tag = tag, .count = 1 });
+    self.last = .{ .tag = tag, .count = 1 };
+
+    return Summary{ .total = self.entries.count() };
+}
+
+fn summarize(self: *const Index) Summary {
+    // the type is already part of the declaration
+    const summary: Summary = .{ .total = self.entries.count() };
+    return summary;
+}
+```
+
+## Configuration
+
+This rule has no configuration.

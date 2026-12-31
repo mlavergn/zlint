@@ -1,0 +1,171 @@
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:23]
+ 1 │ fn foo() Foo { return .{ .a = 1 }; }
+   ·                       ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:23]
+ 1 │ fn foo() Foo { return .{ .a = 1, }; }
+   ·                       ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:23]
+ 1 │ fn foo() Foo { return .{ .a = 1, .b = 2, .c = 3 }; }
+   ·                       ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:2:12]
+ 1 │ fn foo() Foo {
+ 2 │     return .{
+   ·            ──
+ 3 │         .a = 1,
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:24]
+ 1 │ fn foo() Foo { return (.{ .a = 1 }); }
+   ·                        ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:31]
+ 1 │ fn foo() *const Foo { return &.{ .a = 1 }; }
+   ·                               ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:32]
+ 1 │ fn foo() Foo { return comptime .{ .a = 1 }; }
+   ·                                ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:23]
+ 1 │ fn foo() Foo { return .{ .a = .{ .b = 1 } }; }
+   ·                       ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:37]
+ 1 │ fn foo(a: bool) Foo { return if (a) .{ .a = 1 } else .{ .a = 2 }; }
+   ·                                     ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:54]
+ 1 │ fn foo(a: bool) Foo { return if (a) .{ .a = 1 } else .{ .a = 2 }; }
+   ·                                                      ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:39]
+ 1 │ fn foo(x: ?Foo) Foo { return x orelse .{ .a = 1 }; }
+   ·                                       ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:35]
+ 1 │ fn foo() Foo { return baz() catch .{ .a = 1 }; }
+   ·                                   ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:69]
+ 1 │ fn foo(xs: []const Foo) Foo { return for (xs) |x| { break x; } else .{ .a = 1 }; }
+   ·                                                                     ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:72]
+ 1 │ fn foo(it: *Iter) Foo { return while (it.next()) |x| { break x; } else .{ .a = 1 }; }
+   ·                                                                        ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:3:14]
+ 2 │     return switch (x) {
+ 3 │         0 => .{ .a = 1 },
+   ·              ──
+ 4 │         else => Foo{ .a = 2 },
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:41]
+ 1 │ fn foo() Foo { return blk: { break :blk .{ .a = 1 }; }; }
+   ·                                         ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:41]
+ 1 │ fn foo() Foo { return blk: { break :blk .{ .a = 1, .b = 2, .c = 3 }; }; }
+   ·                                         ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:71]
+ 1 │ fn foo(xs: []const u32) ?Foo { return for (xs) |x| { if (x > 1) break .{ .a = x }; } else null; }
+   ·                                                                       ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:74]
+ 1 │ fn foo(it: *Iter) ?Foo { return while (it.next()) |x| { if (x > 1) break .{ .a = x }; } else null; }
+   ·                                                                          ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:1:61]
+ 1 │ fn foo(x: u32) Foo { return sw: switch (x) { 0 => break :sw .{ .a = 1 }, else => Foo{ .a = 2 } }; }
+   ·                                                             ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:4:35]
+ 3 │         for (xs) |x| {
+ 4 │             if (x > 1) break :blk .{ .a = x };
+   ·                                   ──
+ 5 │         }
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:4:33]
+ 3 │         break :outer inner: {
+ 4 │             break :inner if (a) .{ .a = 1 } else Foo{ .a = 2 };
+   ·                                 ──
+ 5 │         };
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-return: Returned struct does not name its type.
+   ╭─[explicit-struct-return.zig:3:36]
+ 2 │     return for (xs) |_| {
+ 3 │         for (ys) |_| {} else break .{ .a = 1 };
+   ·                                    ──
+ 4 │     } else null;
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+

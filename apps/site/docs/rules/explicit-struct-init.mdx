@@ -1,0 +1,79 @@
+---
+rule: '{"name":"explicit-struct-init","category":"restriction","default":"off","fix":{"kind":"none","dangerous":false},"needs_cfg":false}'
+---
+
+# `explicit-struct-init`
+
+<RuleBanner category="restriction" default="off" />
+
+## What This Rule Does
+
+Disallows struct initializers that do not name the type being initialized
+when that type is not visible nearby.
+
+`.{ .field = value }` takes its type from wherever the result is used. For
+function arguments, assignments, and returned values, that type is declared
+somewhere else, so readers must go look it up to know what is being created.
+`Foo{ .field = value }` keeps that context in the code.
+
+### Ignored Initializers
+
+Initializers are not reported when they are
+
+- the value of a variable or field declaration, e.g. `const x: Foo = .{ .a = 1 }`
+- nested in another struct or array initializer
+- an argument to a builtin function, e.g. `@export`
+- the operand of a `break`
+- empty (`.{}`), since these may be tuples
+- tuples, e.g. `.{ a, b }`
+
+:::info
+
+ZLint does not have type information, so it cannot tell when there is no type
+to name. This happens when a parameter is `anytype`, or when a function
+returns an unnamed `struct { ... }`. Give the struct a name, or add a
+`// zlint-disable-next-line explicit-struct-init` comment.
+
+:::
+
+## Examples
+
+Examples of **incorrect** code for this rule:
+
+```zig
+fn addEntry(self: *Index, allocator: Allocator, tag: Tag) !Summary {
+    try self.entries.put(allocator, tag, .{
+        .tag = tag,
+        .count = 1,
+    });
+
+    self.last = .{ .tag = tag, .count = 1 };
+
+    return .{ .total = self.entries.count() };
+}
+```
+
+Examples of **correct** code for this rule:
+
+```zig
+fn addEntry(self: *Index, allocator: Allocator, tag: Tag) !Summary {
+    try self.entries.put(allocator, tag, Entry{
+        .tag = tag,
+        .count = 1,
+    });
+
+    self.last = Entry{ .tag = tag, .count = 1 };
+
+    // the type is already part of the declaration
+    const summary: Summary = .{ .total = self.entries.count() };
+
+    // tuples do not have a type to name
+    std.log.debug("{d} entries", .{summary.total});
+
+    return summary;
+}
+```
+
+## Configuration
+
+This rule has no configuration.

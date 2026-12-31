@@ -508,6 +508,28 @@
                         }
                     ]
                 },
+                "explicit-struct-init": {
+                    "description": "## What This Rule Does\nDisallows struct initializers that do not name the type being initialized\nwhen that type is not visible nearby.\n\n`.{ .field = value }` takes its type from wherever the result is used. For\nfunction arguments, assignments, and returned values, that type is declared\nsomewhere else, so readers must go look it up to know what is being created.\n`Foo{ .field = value }` keeps that context in the code.\n\n### Ignored Initializers\nInitializers are not reported when they are\n- the value of a variable or field declaration, e.g. `const x: Foo = .{ .a = 1 }`\n- nested in another struct or array initializer\n- an argument to a builtin function, e.g. `@export`\n- the operand of a `break`\n- empty (`.{}`), since these may be tuples\n- tuples, e.g. `.{ a, b }`\n\n:::info\n\nZLint does not have type information, so it cannot tell when there is no type\nto name. This happens when a parameter is `anytype`, or when a function\nreturns an unnamed `struct { ... }`. Give the struct a name, or add a\n`// zlint-disable-next-line explicit-struct-init` comment.\n\n:::\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn addEntry(self: *Index, allocator: Allocator, tag: Tag) !Summary {\n    try self.entries.put(allocator, tag, .{\n        .tag = tag,\n        .count = 1,\n    });\n\n    self.last = .{ .tag = tag, .count = 1 };\n\n    return .{ .total = self.entries.count() };\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\nfn addEntry(self: *Index, allocator: Allocator, tag: Tag) !Summary {\n    try self.entries.put(allocator, tag, Entry{\n        .tag = tag,\n        .count = 1,\n    });\n\n    self.last = Entry{ .tag = tag, .count = 1 };\n\n    // the type is already part of the declaration\n    const summary: Summary = .{ .total = self.entries.count() };\n\n    // tuples do not have a type to name\n    std.log.debug(\"{d} entries\", .{summary.total});\n\n    return summary;\n}\n```",
+                    "default": "off",
+                    "markdownDescription": "## What This Rule Does\nDisallows struct initializers that do not name the type being initialized\nwhen that type is not visible nearby.\n\n`.{ .field = value }` takes its type from wherever the result is used. For\nfunction arguments, assignments, and returned values, that type is declared\nsomewhere else, so readers must go look it up to know what is being created.\n`Foo{ .field = value }` keeps that context in the code.\n\n### Ignored Initializers\nInitializers are not reported when they are\n- the value of a variable or field declaration, e.g. `const x: Foo = .{ .a = 1 }`\n- nested in another struct or array initializer\n- an argument to a builtin function, e.g. `@export`\n- the operand of a `break`\n- empty (`.{}`), since these may be tuples\n- tuples, e.g. `.{ a, b }`\n\n:::info\n\nZLint does not have type information, so it cannot tell when there is no type\nto name. This happens when a parameter is `anytype`, or when a function\nreturns an unnamed `struct { ... }`. Give the struct a name, or add a\n`// zlint-disable-next-line explicit-struct-init` comment.\n\n:::\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn addEntry(self: *Index, allocator: Allocator, tag: Tag) !Summary {\n    try self.entries.put(allocator, tag, .{\n        .tag = tag,\n        .count = 1,\n    });\n\n    self.last = .{ .tag = tag, .count = 1 };\n\n    return .{ .total = self.entries.count() };\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\nfn addEntry(self: *Index, allocator: Allocator, tag: Tag) !Summary {\n    try self.entries.put(allocator, tag, Entry{\n        .tag = tag,\n        .count = 1,\n    });\n\n    self.last = Entry{ .tag = tag, .count = 1 };\n\n    // the type is already part of the declaration\n    const summary: Summary = .{ .total = self.entries.count() };\n\n    // tuples do not have a type to name\n    std.log.debug(\"{d} entries\", .{summary.total});\n\n    return summary;\n}\n```",
+                    "oneOf": [
+                        {
+                            "$ref": "#/definitions/Error.Severity"
+                        },
+                        {
+                            "type": "array",
+                            "items": false,
+                            "prefixItems": [
+                                {
+                                    "$ref": "#/definitions/Error.Severity"
+                                },
+                                {
+                                    "$ref": "#/definitions/linter.rules.explicit_struct_init"
+                                }
+                            ]
+                        }
+                    ]
+                },
                 "must-return-ref": {
                     "description": "## What This Rule Does\nDisallows returning copies of types that store a `capacity`.\n\nZig does not have move semantics. Returning a value by value copies it.\nReturning a copy of a struct's field that records how much memory it has\nallocated can easily lead to memory leaks.\n\n```zig\nconst std = @import(\"std\");\npub const Foo = struct {\n  list: std.array_list.Managed(u32),\n  pub fn getList(self: *Foo) std.array_list.Managed(u32) {\n      return self.list;\n  }\n};\n\npub fn main() !void {\n  var foo: Foo = .{\n    .list = try std.array_list.Managed(u32).init(std.heap.page_allocator)\n  };\n  defer foo.list.deinit();\n  var list = foo.getList();\n  try list.append(1); // leaked!\n}\n```\n\n## Examples\n\nExamples of **incorrect** code for this rule:\n```zig\nfn foo(self: *Foo) std.array_list.Managed(u32) {\n  return self.list;\n}\n```\n\nExamples of **correct** code for this rule:\n```zig\n// pass by reference\nfn foo(self: *Foo) *std.array_list.Managed(u32) {\n  return &self.list;\n}\n\n// new instances are fine\nfn foo() ArenaAllocator {\n  return std.mem.ArenaAllocator.init(std.heap.page_allocator);\n}\n```",
                     "default": "warn",
@@ -577,6 +599,11 @@
         "linter.rules.empty_file": {
             "type": "object",
             "title": "empty-file config",
+            "properties": {}
+        },
+        "linter.rules.explicit_struct_init": {
+            "type": "object",
+            "title": "explicit-struct-init config",
             "properties": {}
         },
         "linter.rules.case_convention": {

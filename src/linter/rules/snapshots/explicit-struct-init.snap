@@ -1,0 +1,137 @@
+  𝙭 explicit-struct-init: Struct passed as an argument does not name its type.
+   ╭─[explicit-struct-init.zig:2:42]
+ 1 │ fn foo(self: *Foo) !void {
+ 2 │     try self.entries.put(allocator, tag, .{
+   ·                                          ──
+ 3 │         .tag = tag,
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Struct passed as an argument does not name its type.
+   ╭─[explicit-struct-init.zig:1:21]
+ 1 │ fn foo() void { bar(.{ .a = 1 }); }
+   ·                     ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Struct passed as an argument does not name its type.
+   ╭─[explicit-struct-init.zig:1:21]
+ 1 │ fn foo() void { bar(.{ .a = 1, }); }
+   ·                     ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Struct passed as an argument does not name its type.
+   ╭─[explicit-struct-init.zig:1:21]
+ 1 │ fn foo() void { bar(.{ .a = 1, .b = 2, .c = 3 }); }
+   ·                     ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Struct passed as an argument does not name its type.
+   ╭─[explicit-struct-init.zig:1:22]
+ 1 │ fn foo() void { bar(&.{ .a = 1 }); }
+   ·                      ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Struct passed as an argument does not name its type.
+   ╭─[explicit-struct-init.zig:1:15]
+ 1 │ const x = bar(.{ .a = 1 });
+   ·               ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Assigned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:30]
+ 1 │ fn foo(x: *Foo) void { x.* = .{ .a = 1 }; }
+   ·                              ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Assigned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:43]
+ 1 │ fn foo(self: *Foo) void { self.items[0] = .{ .a = 1, .b = 2 }; }
+   ·                                           ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Returned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:23]
+ 1 │ fn foo() Foo { return .{ .a = 1 }; }
+   ·                       ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Returned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:24]
+ 1 │ fn foo() Foo { return (.{ .a = 1 }); }
+   ·                        ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Returned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:32]
+ 1 │ fn foo() Foo { return comptime .{ .a = 1 }; }
+   ·                                ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Struct passed as an argument does not name its type.
+   ╭─[explicit-struct-init.zig:1:21]
+ 1 │ fn foo() void { bar(.{ .a = .{ .b = 1 } }); }
+   ·                     ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Returned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:37]
+ 1 │ fn foo(a: bool) Foo { return if (a) .{ .a = 1 } else .{ .a = 2 }; }
+   ·                                     ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Returned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:54]
+ 1 │ fn foo(a: bool) Foo { return if (a) .{ .a = 1 } else .{ .a = 2 }; }
+   ·                                                      ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Returned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:39]
+ 1 │ fn foo(x: ?Foo) Foo { return x orelse .{ .a = 1 }; }
+   ·                                       ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Struct passed as an argument does not name its type.
+   ╭─[explicit-struct-init.zig:1:33]
+ 1 │ fn foo() void { bar(baz() catch .{ .a = 1 }); }
+   ·                                 ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Returned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:69]
+ 1 │ fn foo(xs: []const Foo) Foo { return for (xs) |x| { break x; } else .{ .a = 1 }; }
+   ·                                                                     ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Returned struct does not name its type.
+   ╭─[explicit-struct-init.zig:1:72]
+ 1 │ fn foo(it: *Iter) Foo { return while (it.next()) |x| { break x; } else .{ .a = 1 }; }
+   ·                                                                        ──
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
+  𝙭 explicit-struct-init: Assigned struct does not name its type.
+   ╭─[explicit-struct-init.zig:3:14]
+ 2 │     self.bar = switch (x) {
+ 3 │         0 => .{ .a = 1 },
+   ·              ──
+ 4 │         else => Bar{ .a = 2 },
+   ╰────
+  help: Write the type's name before the braces, e.g. `Foo{ ... }` instead of `.{ ... }`.
+
